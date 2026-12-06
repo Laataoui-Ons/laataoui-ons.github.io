@@ -87,7 +87,6 @@ body.post .top{top:5px}
   .datasheet{transform:none;box-shadow:5px 5px 0 var(--ink)}
 }
 @media (prefers-reduced-motion:reduce){.debug strong::before,.rec{animation:none}.pager a{transition:none}}
-<<<<<<< HEAD
 
 /* Optional components: tables, comparison bars, diagram covers, state pills, narrow figures */
 .cover.diagram img{aspect-ratio:auto;object-fit:contain;background:#fff;border-radius:22px;padding:1rem;max-height:560px}
@@ -125,5 +124,3 @@ body.post .top{top:5px}
 .wip-cta strong{display:block;font-size:1.25rem;margin-bottom:.3rem}
 .wip-cta p{color:var(--muted);max-width:52ch}
 @media (max-width:860px){.wip{grid-template-columns:1fr}}
-=======
->>>>>>> 9e9b1fa321889b58ca6749e23a3682ee5b4b73d1
