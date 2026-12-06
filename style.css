@@ -125,16 +125,12 @@ h2::after{content:"";display:block;width:4.5rem;height:.55rem;margin-top:.7rem;b
 .loc{font-family:var(--mono);font-size:.85rem}
 
 /* responsive */
-<<<<<<< HEAD
 .proj.wide{grid-column:1/-1;display:grid;grid-template-columns:1.2fr 1fr;gap:.4rem 2rem;align-items:end;border-radius:48px 16px 16px 16px}
 .proj.wide h3{grid-column:1/-1;font-size:clamp(1.3rem,2.4vw,1.7rem)}
 .wide .tags{margin-top:0;justify-content:flex-end}
 .wide .read{grid-column:1/-1}
 @media (max-width:860px){
   .proj.wide{grid-template-columns:1fr}.wide .tags{justify-content:flex-start;margin-top:1rem}
-=======
-@media (max-width:860px){
->>>>>>> 9e9b1fa321889b58ca6749e23a3682ee5b4b73d1
   .hero,.two,.three,.contact,.chips,.proj.feature{grid-template-columns:1fr}
   .proj,.proj:nth-child(4),.proj:nth-child(5){grid-column:1/-1}
   .feature .tags{justify-content:flex-start;margin-top:1rem}
