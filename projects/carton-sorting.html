@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Automatic carton sorting system | Ons Laataoui</title>
+<meta name="description" content="A PLC-controlled conveyor line that sorts cartons by size, programmed in TIA Portal and simulated in Factory I/O.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../blog.css">
+</head>
+<body class="post">
+
+<div class="progress" aria-hidden="true"><span id="bar"></span></div>
+
+<header class="top">
+  <a class="logo" href="../index.html" aria-label="Ons Laataoui, home">ol</a>
+  <nav aria-label="Main">
+    <a href="../index.html#work">All projects</a>
+    <a class="pill" href="../index.html#contact">Contact</a>
+  </nav>
+</header>
+
+<main>
+  <header class="post-head">
+    <div>
+      <p class="crumb"><a href="../index.html#work">Projects</a> / Write-up</p>
+      <h1>Automatic carton sorting system</h1>
+      <p class="lead">Boxes arrive in any size. A PLC measures each one and sends it to the right exit.</p>
+      <p class="byline">By Ons Laataoui, with Wiem Gaaloul. Academic year 2025/2026, 7 min read</p>
+    </div>
+
+    <aside class="datasheet" aria-label="Project at a glance">
+      <p class="ds-title">At a glance</p>
+      <dl>
+        <div><dt>Context</dt><dd>Semester project, year 4</dd></div>
+        <div><dt>School</dt><dd>Polytechnic School of Sousse</dd></div>
+        <div><dt>Controller</dt><dd>Siemens S7-1200, CPU 1214C</dd></div>
+        <div><dt>Software</dt><dd>TIA Portal, Factory I/O</dd></div>
+        <div><dt>Method</dt><dd>GEMMA, GRAFCET, Ladder</dd></div>
+        <div><dt>Status</dt><dd>Validated in simulation</dd></div>
+      </dl>
+    </aside>
+  </header>
+
+  <figure class="cover diagram">
+    <img src="../assets/projects/carton-sorting/overview.jpg" alt="Annotated 3D view of the sorting line: input conveyor, middle conveyor, transfer platform, and left and right exit conveyors" width="1383" height="1107">
+    <figcaption>The line in Factory I/O. Cartons enter on CONV_A, a platform moves them left or right, and the matching exit conveyor takes them away.</figcaption>
+  </figure>
+
+  <div class="layout">
+    <nav class="toc" aria-label="On this page">
+      <p>On this page</p>
+      <ul>
+        <li><a href="#problem">The problem</a></li>
+        <li><a href="#sorting">How it sorts</a></li>
+        <li><a href="#design">Designing the logic</a></li>
+        <li><a href="#code">From GRAFCET to Ladder</a></li>
+        <li><a href="#simulation">Testing in simulation</a></li>
+        <li><a href="#lessons">What I learned</a></li>
+      </ul>
+    </nav>
+
+    <article class="prose">
+      <h2 id="problem">The problem</h2>
+      <p>In packing and shipping lines, sorting cartons by hand does not scale. A person sets the pace, so the line slows down at that point. Tired or distracted people misclassify boxes, which leads to returns and corrections. The work is repetitive, which carries ergonomic risks, and changing the sorting rule means retraining people.</p>
+      <p>Our goal was an automatic line that sorts cartons by size, with no operator in the loop once it is running.</p>
+      <aside class="note">
+        <strong>In one sentence</strong>
+        We built the control program for a conveyor line that measures each carton with a light curtain and sends it left or right, and we proved it works in a 3D simulation.
+      </aside>
+
+      <h2 id="sorting">How it sorts</h2>
+      <p>The line has four motorised roller conveyors. CONV_A brings cartons in, CONV_B moves them onto a transfer platform, and CONV_GA and CONV_DR carry them away on the left and right. The platform is driven by a motor that turns both ways, with end-stop sensors at each side.</p>
+      <p>Size is measured by a light curtain at the end of CONV_A. It has 8 beams, but we only use four of them: one that sees the pallet, and three at different heights. The taller the carton, the more beams it cuts.</p>
+
+      <div class="tablewrap">
+        <table class="map">
+          <thead><tr><th>Beams cut</th><th>Format</th><th>Goes to</th></tr></thead>
+          <tbody>
+            <tr><td>Lowest level only</td><td>Small</td><td>Right, CONV_DR</td></tr>
+            <tr><td>Two levels</td><td>Medium</td><td>Left, CONV_GA</td></tr>
+            <tr><td>Three levels</td><td>Large</td><td>Left, CONV_GA</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <figure class="fig">
+        <div class="fig-bar"><i></i><i></i><i></i><span>formats.jpg</span></div>
+        <img src="../assets/projects/carton-sorting/formats.jpg" alt="Three cartons of different sizes on pallets: medium, large and small" loading="lazy">
+        <figcaption>The three formats the line has to tell apart (labels in French).</figcaption>
+      </figure>
+
+      <div class="gallery">
+        <figure class="fig"><img src="../assets/projects/carton-sorting/light-curtain.jpg" alt="The light curtain with red beams crossing the conveyor" loading="lazy"><figcaption>The light curtain.</figcaption></figure>
+        <figure class="fig"><img src="../assets/projects/carton-sorting/beams-used.jpg" alt="Diagram of the four beams used: pallet, small, medium and large detectors" loading="lazy"><figcaption>The four beams we use.</figcaption></figure>
+      </div>
+
+      <p>The controller is a Siemens S7-1200. We compared the four CPUs in the family and chose the CPU 1214C. It has the most inputs and outputs of the options, supports the most expansion modules, and costs less than the 1215C.</p>
+
+      <h2 id="design">Designing the logic</h2>
+      <p>Before writing any Ladder, we designed the behaviour with two tools. GEMMA, a guide for run and stop modes, made us list every state the machine can be in: normal production, waiting, stopping at the end of a cycle, failure and emergency. Then we modelled each behaviour as its own GRAFCET, a step and transition chart. They are arranged in a hierarchy.</p>
+
+      <p><strong>Normal production (GPN)</strong> is the sorting cycle itself. The key moment is step 2: the PLC reads the light curtain and stores the result in a memory bit called MEM. The chart then splits into a right branch for small cartons and a left branch for the others.</p>
+
+      <figure class="fig">
+        <div class="fig-bar"><i></i><i></i><i></i><span>grafcet-gpn.png</span></div>
+        <img src="../assets/projects/carton-sorting/grafcet-gpn.png" alt="GRAFCET of normal production with a right branch for small cartons and a left branch for medium and large" loading="lazy">
+        <figcaption>Normal production. Seven steps, two branches.</figcaption>
+      </figure>
+
+      <div class="code">
+        <div class="code-bar"><i></i><i></i><i></i><span>step 2: deciding the exit</span></div>
+<pre><code>E1SP on, E1SM off  ->  MEM := 0   (small, go right)
+E1SM on            ->  MEM := 1   (medium or large, go left)</code></pre>
+      </div>
+
+      <p><strong>Conduite (GC)</strong> is the supervisor. It decides whether the cycle may start. It checks the initial condition, which means no carton or pallet anywhere on the line, then switches between automatic mode, manual mode for testing, and a reset to a known position. When the operator presses Stop, it does not cut the cycle in the middle. It waits for the current carton to finish, so nothing is left blocked on the line.</p>
+
+      <figure class="fig">
+        <div class="fig-bar"><i></i><i></i><i></i><span>grafcet-gc.png</span></div>
+        <img src="../assets/projects/carton-sorting/grafcet-gc.png" alt="GRAFCET of the supervisor with steps for initial state, automatic, end of cycle, manual and reference" loading="lazy">
+        <figcaption>The supervisor GRAFCET.</figcaption>
+      </figure>
+
+      <p><strong>Reference (GREF)</strong> brings the line back to a clean starting state. It clears any pallet left on the platform, sending it to the right exit for its size, and checks the line is empty.</p>
+
+      <figure class="fig">
+        <div class="fig-bar"><i></i><i></i><i></i><span>grafcet-gref.png</span></div>
+        <img src="../assets/projects/carton-sorting/grafcet-gref.png" alt="GRAFCET of the reference procedure" loading="lazy">
+        <figcaption>The reference procedure.</figcaption>
+      </figure>
+
+      <aside class="debug">
+        <strong>The rule we did not bend: no automatic restart</strong>
+        The emergency stop GRAFCET has absolute priority. It resets all the others and cuts every output. When the button is released, the line does not start again by itself. The operator has to run the reference procedure first, so the line always restarts from a position that is known and safe.
+      </aside>
+
+      <figure class="fig narrow">
+        <div class="fig-bar"><i></i><i></i><i></i><span>grafcet-emergency.png</span></div>
+        <img src="../assets/projects/carton-sorting/grafcet-emergency.png" alt="GRAFCET of the emergency stop with two steps" loading="lazy">
+        <figcaption>The emergency stop GRAFCET has only two steps.</figcaption>
+      </figure>
+
+      <h2 id="code">From GRAFCET to Ladder</h2>
+      <p>We translated every step with the Reset/Set method. Each step is one memory bit, set by the transition before it and reset by the transition after it. Every step also includes the emergency stop in its reset path, which is how the emergency stop reaches the whole program.</p>
+      <p>The program is split into blocks so it stays readable. OB1 is the main cycle and calls one function for each GRAFCET (FC1 for normal production, FC2 for the supervisor, FC3 for the reference), plus FC4 for the outputs. Two function blocks handle the initial condition (FB1) and the carton format memory (FB2), and OB100 sets the first step of each GRAFCET at startup.</p>
+
+      <div class="code">
+        <div class="code-bar"><i></i><i></i><i></i><span>initial condition (CI)</span></div>
+<pre><code>CI = not SP, not EDRS0, not EDRS1, not EGAS0, not EGAS1,
+     not EBS1, not E1SP, not E1SM, not E1SG</code></pre>
+      </div>
+
+      <figure class="fig narrow">
+        <div class="fig-bar"><i></i><i></i><i></i><span>ladder-online.jpg</span></div>
+        <img src="../assets/projects/carton-sorting/ladder-online.jpg" alt="TIA Portal online view of Ladder networks, with green lines showing signals that are on" loading="lazy">
+        <figcaption>The program running online in TIA Portal. Green lines are live.</figcaption>
+      </figure>
+
+      <h2 id="simulation">Testing in simulation</h2>
+      <p>We had no physical line, so we tested in Factory I/O, a 3D simulator. The PLC program runs in TIA Portal, and a Siemens S7-1200/1500 driver maps the simulator's virtual sensors to the PLC inputs and the PLC outputs to the virtual motors. The scene includes a virtual control panel with start, stop, init, emergency stop and an auto/manual switch.</p>
+
+      <figure class="fig">
+        <div class="fig-bar"><i></i><i></i><i></i><span>simulation.jpg</span></div>
+        <img src="../assets/projects/carton-sorting/simulation.jpg" alt="Factory I/O scene in simulation with cartons moving on the conveyors" loading="lazy">
+        <figcaption>Cartons moving through the line in simulation.</figcaption>
+      </figure>
+
+      <div class="gallery">
+        <figure class="fig"><img src="../assets/projects/carton-sorting/control-panel.jpg" alt="Virtual control panel with emergency stop, three push buttons and a selector" loading="lazy"><figcaption>The virtual control panel.</figcaption></figure>
+        <figure class="fig"><img src="../assets/projects/carton-sorting/driver.png" alt="Factory I/O driver screen mapping sensors to PLC inputs and PLC outputs to actuators" loading="lazy"><figcaption>The driver that links the simulator and the PLC.</figcaption></figure>
+      </div>
+
+      <p>A normal run goes like this. The operator presses Init to run the reference procedure, selects automatic mode and presses start. Cartons are generated, measured, sorted and carried away, and the cycle repeats for each one. Pressing the emergency stop switches everything off at once, and restarting requires a new Init. We tested all three carton formats, and each went to the right exit.</p>
+      <p>The limit is that this is a simulation. The logic is validated, but we have not tested it with real sensors and motors.</p>
+
+      <h2 id="lessons">What I learned</h2>
+      <ul class="takeaways">
+        <li>Design before coding. GEMMA and GRAFCET made the Ladder almost mechanical to write.</li>
+        <li>Plan for the bad cases first: emergency stop, a pallet left on the platform, a restart after a fault.</li>
+        <li>A simulator lets you test safely, and the same program can later be loaded onto a real PLC.</li>
+        <li>Next steps we identified: a counter of cartons sorted per category, a more advanced SCADA screen, and a weighing system to refine the sorting rules.</li>
+      </ul>
+
+      <p class="thanks">Thank you to my teammate Wiem Gaaloul and to our supervisor Hela Belkheria.</p>
+
+      <p class="links-out">
+        <a class="btn" href="../assets/projects/carton-sorting/report.pdf" download>Download the full report (French)</a>
+      </p>
+    </article>
+  </div>
+
+  <nav class="pager" aria-label="More projects">
+    <a href="smart-alarm-stm32.html"><span>Previous</span>Smart alarm system</a>
+    <a href="pid-water-tank.html"><span>Next</span>PID control of a water tank</a>
+  </nav>
+</main>
+
+<footer class="post-foot">
+  <p>Ons Laataoui · Moknine, Monastir, Tunisia · <a href="mailto:laataouions@gmail.com">laataouions@gmail.com</a></p>
+</footer>
+
+<script src="../post.js"></script>
+</body>
+</html>

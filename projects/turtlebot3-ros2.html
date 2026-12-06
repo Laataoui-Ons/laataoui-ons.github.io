@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ROS 2 TurtleBot3 simulation | Ons Laataoui</title>
+<meta name="description" content="Python nodes that read a LiDAR and steer a simulated TurtleBot3: a square path, obstacle avoidance and wall following in Gazebo.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../blog.css">
+</head>
+<body class="post">
+
+<div class="progress" aria-hidden="true"><span id="bar"></span></div>
+
+<header class="top">
+  <a class="logo" href="../index.html" aria-label="Ons Laataoui, home">ol</a>
+  <nav aria-label="Main">
+    <a href="../index.html#work">All projects</a>
+    <a class="pill" href="../index.html#contact">Contact</a>
+  </nav>
+</header>
+
+<main>
+  <header class="post-head">
+    <div>
+      <p class="crumb"><a href="../index.html#work">Projects</a> / Write-up</p>
+      <h1>ROS 2 TurtleBot3 simulation</h1>
+      <p class="lead">A robot that sees with a LiDAR, decides in Python, and drives itself along a wall.</p>
+      <p class="byline">By Ons Laataoui. <time datetime="2026-11">November 2026</time>, 7 min read</p>
+    </div>
+
+    <aside class="datasheet" aria-label="Project at a glance">
+      <p class="ds-title">At a glance</p>
+      <dl>
+        <div><dt>Context</dt><dd>Lab practical, year 5</dd></div>
+        <div><dt>Robot</dt><dd>TurtleBot3 Burger (simulated)</dd></div>
+        <div><dt>Middleware</dt><dd>ROS 2 Humble</dd></div>
+        <div><dt>Simulator</dt><dd>Gazebo Classic</dd></div>
+        <div><dt>Language</dt><dd>Python 3</dd></div>
+        <div><dt>Status</dt><dd>Completed, with bonus</dd></div>
+      </dl>
+    </aside>
+  </header>
+
+  <figure class="cover">
+    <img src="../assets/projects/turtlebot3-ros2/cover.jpg" alt="Top view of the TurtleBot3 world in Gazebo, with blue LiDAR beams fanning out from the robot" width="1600" height="1196">
+    <figcaption>The TurtleBot3 world in Gazebo. The blue fan is the LiDAR: each line is one distance measurement.</figcaption>
+  </figure>
+
+  <div class="layout">
+    <nav class="toc" aria-label="On this page">
+      <p>On this page</p>
+      <ul>
+        <li><a href="#goal">The goal</a></li>
+        <li><a href="#setup">The setup</a></li>
+        <li><a href="#observe">Watching ROS 2 work</a></li>
+        <li><a href="#drive">Driving the robot</a></li>
+        <li><a href="#react">Avoiding obstacles</a></li>
+        <li><a href="#follow">Following a wall</a></li>
+        <li><a href="#lessons">What I learned</a></li>
+      </ul>
+    </nav>
+
+    <article class="prose">
+      <h2 id="goal">The goal</h2>
+      <p>This lab was about moving from watching a robot system to controlling it. Using a simulated TurtleBot3 Burger, I had to understand how ROS 2 programs talk to each other, read the robot's sensors, and write Python nodes that make it behave on its own.</p>
+      <p>There were three behaviours to build: drive a square, stop and turn when something is in the way, and, for bonus points, follow a wall at 0.5 m.</p>
+      <aside class="note">
+        <strong>In one sentence</strong>
+        I wrote Python nodes that read the LiDAR on <code>/scan</code> and publish speed commands on <code>/cmd_vel</code>, and used them to drive a simulated robot.
+      </aside>
+
+      <h2 id="setup">The setup</h2>
+      <p>Everything ran in simulation, so a bug could never crash a real robot into a wall.</p>
+      <ul>
+        <li>Ubuntu 22.04 with ROS 2 Humble</li>
+        <li>Gazebo Classic for the 3D physics</li>
+        <li>The TurtleBot3 Burger model</li>
+      </ul>
+      <div class="code">
+        <div class="code-bar"><i></i><i></i><i></i><span>terminal</span></div>
+<pre><code>export TURTLEBOT3_MODEL=burger
+ros2 launch turtlebot3_gazebo turtlebot3_world.launch.py</code></pre>
+      </div>
+
+      <h2 id="observe">Watching ROS 2 work</h2>
+      <p>A ROS 2 system is a set of programs called <strong>nodes</strong> that pass messages over named channels called <strong>topics</strong>. I listed them with <code>ros2 node list</code> and <code>ros2 topic list</code>, then drew the connections with <code>rqt_graph</code>. The three topics that matter for driving are <code>/scan</code> (the LiDAR), <code>/odom</code> (the robot's estimated position) and <code>/cmd_vel</code> (speed commands).</p>
+
+      <div class="tablewrap">
+        <table class="map">
+          <thead><tr><th>Question</th><th>Answer</th></tr></thead>
+          <tbody>
+            <tr><td>Who publishes <code>/scan</code>?</td><td><code>/turtlebot3_laserscan</code></td></tr>
+            <tr><td>Who publishes <code>/odom</code>?</td><td><code>/turtlebot3_diff_drive</code></td></tr>
+            <tr><td>Who listens to <code>/cmd_vel</code>?</td><td><code>/turtlebot3_diff_drive</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>The LiDAR sends <code>LaserScan</code> messages: one distance per direction around a full circle, in steps of about one degree, between 0.12 m and 3.5 m. When a direction has no valid echo, the value is <code>inf</code>. The scans arrive at about 4.98 Hz, so the robot gets a fresh picture every 0.2 seconds.</p>
+
+      <figure class="fig narrow">
+        <div class="fig-bar"><i></i><i></i><i></i><span>ros2 topic hz /scan</span></div>
+        <img src="../assets/projects/turtlebot3-ros2/lidar-rate.png" alt="Terminal output of ros2 topic hz showing an average rate of about 4.98 hertz" loading="lazy">
+        <figcaption>Measured LiDAR rate: 4.98 Hz, with a period of 0.2 s.</figcaption>
+      </figure>
+
+      <h2 id="drive">Driving the robot</h2>
+      <p>To move the robot you publish a <code>Twist</code> message on <code>/cmd_vel</code>. It has a forward speed and a turning speed. Mixing them gives three simple behaviours:</p>
+
+      <div class="tablewrap">
+        <table class="map">
+          <thead><tr><th>Forward (m/s)</th><th>Turning (rad/s)</th><th>Result</th></tr></thead>
+          <tbody>
+            <tr><td>0.1</td><td>0.5</td><td>Drives in a curve</td></tr>
+            <tr><td>0</td><td>0.5</td><td>Spins on the spot</td></tr>
+            <tr><td>0</td><td>0</td><td>Stops</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="code">
+        <div class="code-bar"><i></i><i></i><i></i><span>terminal</span></div>
+<pre><code>ros2 topic pub -r 10 /cmd_vel geometry_msgs/msg/Twist \
+  "{linear: {x: 0.1}, angular: {z: 0.5}}"</code></pre>
+      </div>
+
+      <figure class="fig">
+        <div class="fig-bar"><i></i><i></i><i></i><span>cmd-vel-demo.jpg</span></div>
+        <img src="../assets/projects/turtlebot3-ros2/cmd-vel-demo.jpg" alt="Gazebo with a terminal publishing Twist messages while the robot drives in a curve" loading="lazy">
+        <figcaption>Publishing a Twist at 10 Hz and watching the robot curve.</figcaption>
+      </figure>
+
+      <h3>A square path</h3>
+      <p>For the square I built a package called <code>tp_turtlebot</code> and wrote <code>carre.py</code>. A timer publishes on <code>/cmd_vel</code> and the node alternates between driving forward and turning, counting the sides until it reaches four.</p>
+
+      <div class="tablewrap">
+        <table class="map">
+          <thead><tr><th>Parameter</th><th>Value</th><th>Purpose</th></tr></thead>
+          <tbody>
+            <tr><td>Forward speed</td><td>0.15 m/s</td><td>Drive along a side</td></tr>
+            <tr><td>Forward time</td><td>about 6.67 s</td><td>About 1 m</td></tr>
+            <tr><td>Turning speed</td><td>0.5 rad/s</td><td>Take a corner</td></tr>
+            <tr><td>Turning time</td><td>about 3.14 s</td><td>About 90 degrees</td></tr>
+            <tr><td>Repeats</td><td>4</td><td>Close the square</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>The terminal logged "Side 1/4 completed" through "Side 4/4 completed", then "Square completed", after roughly forty seconds.</p>
+
+      <figure class="fig">
+        <div class="fig-bar"><i></i><i></i><i></i><span>square-run.jpg</span></div>
+        <img src="../assets/projects/turtlebot3-ros2/square-run.jpg" alt="Gazebo during the square run with the terminal logging each completed side" loading="lazy">
+        <figcaption>The robot on its square, with the log of completed sides.</figcaption>
+      </figure>
+
+      <aside class="debug">
+        <strong>The square does not close perfectly</strong>
+        The node counts seconds instead of measuring where the robot actually is, so small delays and simulated physics add up as drift. The fix is a feedback loop that reads <code>/odom</code> and corrects each distance and angle.
+      </aside>
+
+      <h2 id="react">Avoiding obstacles</h2>
+      <p>The second node, <code>stop_obstacle.py</code>, subscribes to <code>/scan</code>. It looks at a 30 degree sector in front of the robot rather than a single beam, so one noisy reading cannot decide the behaviour. It ignores non-finite values, because <code>inf</code> means "no echo", not "something close".</p>
+
+      <div class="tablewrap">
+        <table class="map">
+          <thead><tr><th>Situation</th><th>Command</th></tr></thead>
+          <tbody>
+            <tr><td>Front distance is 0.4 m or more</td><td>Forward at 0.1 m/s</td></tr>
+            <tr><td>Front distance is under 0.4 m</td><td>Turn at 0.6 rad/s</td></tr>
+            <tr><td>No recent or valid LiDAR data</td><td>Stop, as a precaution</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <figure class="fig">
+        <div class="fig-bar"><i></i><i></i><i></i><span>avoidance.jpg</span></div>
+        <img src="../assets/projects/turtlebot3-ros2/avoidance.jpg" alt="Gazebo with the log alternating between CLEAR and OBSTACLE states as the robot nears the posts" loading="lazy">
+        <figcaption>The log flips between "CLEAR - MOVING FORWARD" and "OBSTACLE - TURNING" near the 0.4 m threshold.</figcaption>
+      </figure>
+
+      <p>The graph confirms the design: the LiDAR node feeds <code>/scan</code>, my node reads it and writes <code>/cmd_vel</code>, and the robot's drive node obeys.</p>
+
+      <figure class="fig">
+        <div class="fig-bar"><i></i><i></i><i></i><span>rqt_graph</span></div>
+        <img src="../assets/projects/turtlebot3-ros2/rqt-graph.jpg" alt="rqt_graph showing turtlebot3_laserscan, then /scan, then stop_obstacle, then /cmd_vel, then turtlebot3_diff_drive" loading="lazy">
+        <figcaption>The controller in the graph: laserscan to <code>/scan</code> to <code>stop_obstacle</code> to <code>/cmd_vel</code> to diff_drive.</figcaption>
+      </figure>
+
+      <h2 id="follow">Following a wall</h2>
+      <p>For the bonus, <code>suivi_mur.py</code> keeps the robot 0.5 m from the wall on its left. It switches between three states:</p>
+      <div class="states" aria-label="Controller states"><span>Search for the wall</span><i></i><span>Follow it</span><i></i><span>Turn right at an obstacle</span></div>
+
+      <p>While following, a proportional controller turns the error into a steering command:</p>
+      <div class="code">
+        <div class="code-bar"><i></i><i></i><i></i><span>suivi_mur.py</span></div>
+<pre><code>error = distance_left - 0.5
+angular_z = clamp(K * error, -0.4, 0.4)</code></pre>
+      </div>
+      <p>In the final version <code>K</code> is 1.2 and the forward speed is 0.08 m/s. An obstacle closer than 0.45 m in front triggers a right turn. The choice of <code>K</code> is a trade-off: too low and the robot corrects slowly, too high and it oscillates.</p>
+
+      <figure class="fig">
+        <div class="fig-bar"><i></i><i></i><i></i><span>wall-following.jpg</span></div>
+        <img src="../assets/projects/turtlebot3-ros2/wall-following.jpg" alt="Gazebo with the log showing the wall-following states and distances to the left wall" loading="lazy">
+        <figcaption>The log moves through all three states, with left distances between about 0.39 and 0.59 m.</figcaption>
+      </figure>
+
+      <p>One honest note: these logs show that every branch of the controller runs. They are not a measurement of tracking error. For that I would record the side distance over time and compute the average error.</p>
+
+      <h2 id="lessons">What I learned</h2>
+      <ul class="takeaways">
+        <li>Topics decouple sensing from deciding. The LiDAR node does not know or care what my controller does with its data.</li>
+        <li>Timed commands are open-loop, so they drift. Real accuracy needs feedback from <code>/odom</code>.</li>
+        <li>Sensor edge cases matter. An <code>inf</code> reading is not an obstacle, and a stale scan means the robot should stop.</li>
+        <li>Simple reactive rules work locally but have no global plan, so the robot can hesitate or get stuck at some angles.</li>
+      </ul>
+    </article>
+  </div>
+
+  <nav class="pager" aria-label="More projects">
+    <a href="pid-water-tank.html"><span>Previous</span>PID control of a water tank</a>
+    <a href="../index.html#work"><span>Back to</span>All projects</a>
+  </nav>
+</main>
+
+<footer class="post-foot">
+  <p>Ons Laataoui · Moknine, Monastir, Tunisia · <a href="mailto:laataouions@gmail.com">laataouions@gmail.com</a></p>
+</footer>
+
+<script src="../post.js"></script>
+</body>
+</html>

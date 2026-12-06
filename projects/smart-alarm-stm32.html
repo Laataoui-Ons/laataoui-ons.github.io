@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Alarm and Environmental Monitoring System | Ons Laataoui</title>
+<meta name="description" content="A microcontroller-based environmental monitoring project using a DHT11 sensor and Node-RED to display temperature, humidity and brightness data.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../blog.css">
+</head>
+<body class="post">
+
+<div class="progress" aria-hidden="true"><span id="bar"></span></div>
+
+<header class="top">
+  <a class="logo" href="../index.html" aria-label="Ons Laataoui, home">ol</a>
+  <nav aria-label="Main">
+    <a href="../index.html#work">All projects</a>
+    <a class="pill" href="../index.html#contact">Contact</a>
+  </nav>
+</header>
+
+<main>
+  <header class="post-head">
+    <div>
+      <p class="crumb"><a href="../index.html#work">Projects</a> / Write-up</p>
+      <h1>Smart alarm system</h1>
+      <p class="lead">A small connected monitoring setup that collects environmental data and makes it visible through a Node-RED dashboard.</p>
+      <p class="byline">By Ons Laataoui · Project write-up · 3 min read</p>
+    </div>
+
+    <aside class="datasheet" aria-label="Project at a glance">
+      <p class="ds-title">At a glance</p>
+      <dl>
+        <div><dt>Application</dt><dd>Environmental monitoring</dd></div>
+        <div><dt>Sensor</dt><dd>DHT11</dd></div>
+        <div><dt>Controller</dt><dd>Microcontroller-based setup</dd></div>
+        <div><dt>Interface</dt><dd>Node-RED</dd></div>
+        <div><dt>Data</dt><dd>Temperature, humidity, brightness</dd></div>
+      </dl>
+    </aside>
+  </header>
+
+  <figure class="cover">
+    <img src="../assets/projects/smart-alarm-stm32/hardware.webp" alt="Microcontroller prototype connected to indicator LEDs and a DHT11 sensor" width="1200" height="600">
+    <figcaption>The prototype with its sensor connections and indicator LEDs.</figcaption>
+  </figure>
+
+  <div class="layout">
+    <nav class="toc" aria-label="On this page">
+      <p>On this page</p>
+      <ul>
+        <li><a href="#goal">The goal</a></li>
+        <li><a href="#setup">The setup</a></li>
+        <li><a href="#workflow">Data flow</a></li>
+        <li><a href="#takeaways">What I learned</a></li>
+      </ul>
+    </nav>
+
+    <article class="prose">
+      <h2 id="goal">The goal</h2>
+      <p>This project explored a simple connected monitoring system built around a microcontroller and environmental sensors. The setup collects measurements such as temperature and humidity, alongside a brightness value, and sends the data to Node-RED for visualization.</p>
+      <p>The idea was to connect a physical prototype to a software dashboard, making sensor readings easier to follow from one interface.</p>
+
+      <aside class="note">
+        <strong>In one sentence</strong>
+        A microcontroller collects environmental readings and Node-RED turns the incoming data into live dashboard values and a text log.
+      </aside>
+
+      <h2 id="setup">The setup</h2>
+      <p>The hardware prototype combines a microcontroller board, a DHT11 temperature-and-humidity sensor, and indicator LEDs. The Node-RED flow receives a JSON message, extracts the individual measurements and routes them to dashboard displays.</p>
+      <p>The flow also converts an ADC reading into a temperature value and stores the collected measurements in a text file. The screenshot shows the output file configured as <code>climadata.txt</code>.</p>
+
+      <h2 id="workflow">Data flow</h2>
+      <figure class="fig">
+        <div class="fig-bar"><i></i><i></i><i></i><span>node-red-flow.webp</span></div>
+        <img src="../assets/projects/smart-alarm-stm32/node-red-flow.webp" alt="Node-RED flow for receiving JSON sensor data, updating dashboard values and writing measurements to a text file" loading="lazy">
+        <figcaption>Node-RED flow: incoming JSON data is separated into temperature, humidity and brightness values, displayed on dashboard widgets and joined for file logging.</figcaption>
+      </figure>
+
+      <p>This flow illustrates the path from data reception to visualization and storage. The dashboard widgets provide a quick view of the monitored values, while the file output keeps a record of the readings.</p>
+
+      <h2 id="takeaways">What I learned</h2>
+      <ul class="takeaways">
+        <li>Reading environmental data from a sensor-based microcontroller prototype.</li>
+        <li>Passing structured JSON data between an embedded device and Node-RED.</li>
+        <li>Building a Node-RED flow to process, display and log sensor measurements.</li>
+        <li>Connecting hardware-level data acquisition with a simple IoT monitoring interface.</li>
+      </ul>
+    </article>
+  </div>
+
+  <nav class="pager" aria-label="More projects">
+    <a href="sewing-fault-detection.html"><span>Previous</span>Sewing machine fault detection</a>
+    <a href="carton-sorting.html"><span>Next</span>Automatic carton sorting</a>
+  </nav>
+</main>
+
+<footer class="post-foot">
+  <p>Ons Laataoui · Moknine, Monastir, Tunisia · <a href="mailto:laataouions@gmail.com">laataouions@gmail.com</a></p>
+</footer>
+
+<script src="../post.js"></script>
+</body>
+</html>

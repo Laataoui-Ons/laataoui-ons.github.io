@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sewing machine fault detection | Ons Laataoui</title>
+<meta name="description" content="How sensors, a camera and a signal tower cut waiting time for repairs from 2.13% to 0.13% of working time at a textile factory.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../blog.css">
+</head>
+<body class="post">
+
+<div class="progress" aria-hidden="true"><span id="bar"></span></div>
+
+<header class="top">
+  <a class="logo" href="../index.html" aria-label="Ons Laataoui, home">ol</a>
+  <nav aria-label="Main">
+    <a href="../index.html#work">All projects</a>
+    <a class="pill" href="../index.html#contact">Contact</a>
+  </nav>
+</header>
+
+<main>
+  <header class="post-head">
+    <div>
+      <p class="crumb"><a href="../index.html#work">Projects</a> / Write-up</p>
+      <h1>Sewing machine fault detection</h1>
+      <p class="lead">When a machine stops, the mechanic should know before anyone has to go and look for them.</p>
+      <p class="byline">By Ons Laataoui, with Adhem Alibi. <time datetime="2024-06">June 2024</time>, 8 min read</p>
+    </div>
+
+    <aside class="datasheet" aria-label="Project at a glance">
+      <p class="ds-title">At a glance</p>
+      <dl>
+        <div><dt>Context</dt><dd>Bachelor's final-year project</dd></div>
+        <div><dt>Company</dt><dd>SLENNA, Ouerdanine</dd></div>
+        <div><dt>Period</dt><dd>Feb to May 2024</dd></div>
+        <div><dt>Controllers</dt><dd>ESP-WROOM-32, Raspberry Pi 4</dd></div>
+        <div><dt>Vision</dt><dd>YOLOv5s</dd></div>
+        <div><dt>Result</dt><dd>Waiting time 2.13% to 0.13%</dd></div>
+      </dl>
+    </aside>
+  </header>
+
+  <figure class="cover diagram">
+    <img src="../assets/projects/sewing-fault-detection/architecture.jpg" alt="System architecture: sensors feed an ESP32, a camera feeds a Raspberry Pi, and alerts go to the mechanic's phone and a signal tower" width="878" height="594">
+    <figcaption>The whole system on one page. Sensors and a camera detect faults, a signal tower lights up, and the mechanic gets a message.</figcaption>
+  </figure>
+
+  <div class="layout">
+    <nav class="toc" aria-label="On this page">
+      <p>On this page</p>
+      <ul>
+        <li><a href="#problem">The problem</a></li>
+        <li><a href="#targets">Which faults to catch</a></li>
+        <li><a href="#system">The system</a></li>
+        <li><a href="#vision">Teaching a camera</a></li>
+        <li><a href="#install">On the machine</a></li>
+        <li><a href="#results">Results</a></li>
+        <li><a href="#lessons">What I learned</a></li>
+      </ul>
+    </nav>
+
+    <article class="prose">
+      <h2 id="problem">The problem</h2>
+      <p>SLENNA is a textile factory in Ouerdanine that makes high-end women's clothing for export. Its sewing line has 51 machines and works 204 hours a month. When a machine broke down, the operator had to stop, find a mechanic and wait for them to arrive.</p>
+      <p>We measured that wait in March. It ranged from 1 to 40 minutes per breakdown, and added up to about 221 hours a month across the line. That is 2.13% of all working time lost to waiting, before any repair even started.</p>
+      <aside class="note">
+        <strong>In one sentence</strong>
+        We built a connected system that detects the most common sewing faults, lights a signal tower on the machine and sends the fault type and time to the mechanic's phone.
+      </aside>
+
+      <h2 id="targets">Which faults to catch</h2>
+      <p>We did not want sensors for everything. So we logged 501 breakdowns across the line in March and ranked the fault types with a Pareto chart. Six of them made up about 80% of all faults.</p>
+
+      <figure class="fig">
+        <div class="fig-bar"><i></i><i></i><i></i><span>pareto.png</span></div>
+        <img src="../assets/projects/sewing-fault-detection/pareto.png" alt="Pareto chart of sewing machine fault types, with the six most frequent highlighted" loading="lazy">
+        <figcaption>Pareto chart of breakdowns by type (labels in French). Skipped stitches, loops, needle thread breaks, oil stains, noisy machines and overheating come first.</figcaption>
+      </figure>
+
+      <p>An FMEA (the French AMDEC) then rated each of those six for severity and how they were currently detected. Almost all were found only by visual inspection, which is why they were found late.</p>
+
+      <h2 id="system">The system</h2>
+      <p>The design splits the work between two boards. An ESP-WROOM-32 reads the sensors, and a Raspberry Pi 4 runs the camera. Each fault has its own detector:</p>
+
+      <div class="tablewrap">
+        <table class="map">
+          <thead><tr><th>Fault</th><th>Detected with</th><th>How it connects</th></tr></thead>
+          <tbody>
+            <tr><td>Noisy machine</td><td>SW-420 vibration sensor</td><td>Pin D15 on the ESP32</td></tr>
+            <tr><td>Motor problems</td><td>SCT-013 current clamp</td><td>ADS1115 converter</td></tr>
+            <tr><td>Thread break</td><td>Strain gauge on the thread path</td><td>HX711 amplifier</td></tr>
+            <tr><td>Overheating</td><td>AMG8833 thermal camera</td><td>I2C</td></tr>
+            <tr><td>Fabric defects</td><td>Raspberry Pi Camera V2</td><td>Ribbon cable to the Pi</td></tr>
+            <tr><td>Time of the fault</td><td>DS3231 real-time clock</td><td>I2C</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>When a sensor trips, the ESP32 sends the machine's fault and timestamp over WiFi to a server using HTTP. The server forwards it to the mechanic's phone. At the same time, a 4-channel relay switches a signal tower with three coloured lights and a buzzer, so people on the floor see the fault too.</p>
+
+      <figure class="fig">
+        <div class="fig-bar"><i></i><i></i><i></i><span>wiring.png</span></div>
+        <img src="../assets/projects/sewing-fault-detection/wiring.png" alt="Full wiring diagram of the ESP32, sensors, relay, power module and Raspberry Pi" loading="lazy">
+        <figcaption>The complete wiring diagram.</figcaption>
+      </figure>
+
+      <p>Each part was tested alone before it joined the system. Here is the signal tower being driven through the relay, and the vibration sensor catching a shake.</p>
+
+      <div class="gallery">
+        <figure class="fig"><img src="../assets/projects/sewing-fault-detection/tower-test-1.jpg" alt="Signal tower lit green on the test bench" loading="lazy"><figcaption>Signal tower test.</figcaption></figure>
+        <figure class="fig"><img src="../assets/projects/sewing-fault-detection/vibration-test-1.jpg" alt="Signal tower lit red when the vibration sensor triggers" loading="lazy"><figcaption>Vibration sensor triggers the red light.</figcaption></figure>
+      </div>
+
+      <figure class="fig">
+        <div class="fig-bar"><i></i><i></i><i></i><span>message sent to the mechanic</span></div>
+        <img src="../assets/projects/sewing-fault-detection/message-mechanic.png" alt="Message received by the mechanic, with the fault description and a timestamp" loading="lazy">
+        <figcaption>What the mechanic receives.</figcaption>
+      </figure>
+      <p>The message says what is wrong and when it happened. The mechanic does not need to ask the operator anything.</p>
+
+      <aside class="debug">
+        <strong>The ESP32 could not power everything</strong>
+        With the sensors, the relay and the clock all connected, the board's own supply was not enough. We added an MB-102 power module for the sensors, and a separate 24 V AC adapter for the signal tower.
+      </aside>
+
+      <h2 id="vision">Teaching a camera</h2>
+      <p>Skipped stitches and loops are visible on the fabric, so a vibration sensor cannot see them. For these we trained a YOLOv5s object detector. We assembled a dataset on Roboflow with four classes (broken, skip, spot and loop), then trained for 50 epochs on Google Colab, using its GPU to speed things up.</p>
+
+      <div class="gallery">
+        <figure class="fig"><img src="../assets/projects/sewing-fault-detection/detection-grid.jpg" alt="Grid of fabric samples with detected stitches labelled good or broken" loading="lazy"><figcaption>Detections on test images.</figcaption></figure>
+        <figure class="fig"><img src="../assets/projects/sewing-fault-detection/confusion-matrix.png" alt="Confusion matrix of the trained model" loading="lazy"><figcaption>Confusion matrix of the model.</figcaption></figure>
+      </div>
+
+      <p>We checked the model on a separate test set and then on video of moving seams, which is closer to a real machine. The trained weights are one file, <code>best.pt</code>, which we copied to the Raspberry Pi 4 and ran live on the camera feed.</p>
+
+      <div class="code">
+        <div class="code-bar"><i></i><i></i><i></i><span>on the Raspberry Pi</span></div>
+<pre><code>python3 detect.py --weights ./best.pt --img 640 --conf 0.5 --source 0</code></pre>
+      </div>
+
+      <h2 id="install">On the machine</h2>
+      <p>A breadboard does not survive a factory. We designed supports in SolidWorks and 3D printed them: a bracket that holds the camera over the needle plate, a mount that places the strain gauge between two small rollers so the thread tension is measured steadily, and boxes for the vibration sensor and for the ESP32.</p>
+
+      <div class="gallery">
+        <figure class="fig"><img src="../assets/projects/sewing-fault-detection/camera-mount.jpg" alt="Camera on its stand pointed at the needle area" loading="lazy"><figcaption>Camera stand.</figcaption></figure>
+        <figure class="fig"><img src="../assets/projects/sewing-fault-detection/gauge-rollers.jpg" alt="Thread passing between two rollers over the strain gauge" loading="lazy"><figcaption>Thread passing the strain gauge.</figcaption></figure>
+      </div>
+      <div class="gallery">
+        <figure class="fig"><img src="../assets/projects/sewing-fault-detection/current-sensor.jpg" alt="SCT-013 current clamp on the power cable" loading="lazy"><figcaption>Current clamp on the power cable.</figcaption></figure>
+        <figure class="fig"><img src="../assets/projects/sewing-fault-detection/esp-case.jpg" alt="3D-printed case holding the ESP32 and its wiring" loading="lazy"><figcaption>Printed case for the ESP32.</figcaption></figure>
+      </div>
+
+      <h2 id="results">Results</h2>
+      <p>In the first week of June we repeated the March measurement with the system running. Waiting per breakdown fell from 1 to 40 minutes down to 1 to 5 minutes. Over the week, waiting added up to 195 minutes across 2,601 machine-hours.</p>
+
+      <div class="compare" role="img" aria-label="Share of working time lost to waiting: 2.13 percent in March, 0.13 percent in June">
+        <div><span>March, before</span><i style="--w:100%"></i><b>2.13%</b></div>
+        <div><span>June, with the system</span><i style="--w:6.1%"></i><b>0.13%</b></div>
+      </div>
+
+      <p>One caveat: the June figure covers one week, while March covers a month. It is a strong sign, not a full year of data.</p>
+
+      <h2 id="lessons">What I learned</h2>
+      <ul class="takeaways">
+        <li>Measure first. The Pareto chart told us which six faults mattered, so we built six detectors instead of thirty.</li>
+        <li>Test every part alone before combining them. Power was the surprise that only appeared once everything was connected.</li>
+        <li>Hardware has to survive the floor. Good mounts and boxes mattered as much as the code.</li>
+        <li>Next step: a sharper camera image, using a hardware accelerator or an NVIDIA Jetson, would make fabric defects easier to catch.</li>
+      </ul>
+
+      <p class="thanks">Thank you to my teammate Adhem Alibi, to my supervisors Khedher Atef (ISSAT Sousse) and Ines Hrabi (SLENNA), and to the SLENNA team.</p>
+    </article>
+  </div>
+
+  <nav class="pager" aria-label="More projects">
+    <a href="cubesat-sdr.html"><span>Previous</span>SDR-based CubeSat communication system</a>
+    <a href="smart-alarm-stm32.html"><span>Next</span>Smart alarm system</a>
+  </nav>
+</main>
+
+<footer class="post-foot">
+  <p>Ons Laataoui · Moknine, Monastir, Tunisia · <a href="mailto:laataouions@gmail.com">laataouions@gmail.com</a></p>
+</footer>
+
+<script src="../post.js"></script>
+</body>
+</html>

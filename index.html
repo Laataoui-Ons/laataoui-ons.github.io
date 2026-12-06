@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ons Laataoui | Embedded and RF systems engineer</title>
+<meta name="description" content="Portfolio of Ons Laataoui: embedded systems, SDR communications, IoT and industrial automation.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="lightbox.css">
+</head>
+<body>
+
+<header class="top">
+  <a class="logo" href="#hero" aria-label="Ons Laataoui, home">ol</a>
+  <nav aria-label="Main">
+    <a href="#work">Projects</a>
+    <a href="#path">Path</a>
+    <a href="#toolbox">Toolbox</a>
+    <a href="#beyond">Beyond</a>
+    <a class="pill" href="#contact">Contact</a>
+  </nav>
+</header>
+
+<main>
+<section id="hero" class="hero">
+  <div class="hero-text">
+    <h1>Ons<br>Laataoui</h1>
+    <p class="lead">I build embedded and radio systems that talk to each other.</p>
+    <p class="sub">Electrical engineering and automation student, finishing a research master's in embedded electronic systems. Looking for a 6-month final-year internship starting February 2027.</p>
+    <div class="actions">
+      <a class="btn solid" href="#work">See projects</a>
+      <a class="btn" href="mailto:laataouions@gmail.com">Email me</a>
+    </div>
+  </div>
+
+  <figure class="scope" aria-label="Animated FSK waveform from my master's thesis project">
+    <canvas id="scope" role="img" aria-label="Scrolling frequency-shift keyed signal"></canvas>
+    <figcaption>
+      <p class="scope-title">Live from my thesis bench</p>
+      <dl>
+        <div><dt>Protocol</dt><dd>AX.25</dd></div>
+        <div><dt>Modulation</dt><dd>GMSK, AFSK</dd></div>
+        <div><dt>Radios</dt><dd>ADRV9361-Z7035 and HackRF One</dd></div>
+        <div><dt>Software</dt><dd>GNU Radio</dd></div>
+      </dl>
+    </figcaption>
+  </figure>
+</section>
+
+<section id="work" class="block">
+  <h2>Projects</h2>
+  <p class="intro">From radio links to factory lines. Each one started with a signal I wanted to understand.</p>
+
+  <div class="projects">
+    <article class="proj feature">
+      <h3><a class="stretch" href="projects/cubesat-sdr.html">SDR-based CubeSat communication system</a></h3>
+      <p>An AX.25 link between an ADRV9361-Z7035 and a HackRF One, built in GNU Radio. I studied and tested GMSK and AFSK modulation for data transmission, then tested and validated the link.</p>
+      <ul class="tags"><li>GNU Radio</li><li>SDR</li><li>AX.25</li><li>GMSK</li><li>AFSK</li></ul>
+      <span class="read">Read the write-up</span>
+    </article>
+
+    <article class="proj">
+      <h3><a class="stretch" href="projects/sewing-fault-detection.html">Sewing machine fault detection</a></h3>
+      <p>Sensors and a camera catch sewing machine faults, light a signal tower and message the mechanic. Waiting time fell from 2.13% to 0.13%.</p>
+      <ul class="tags"><li>ESP32</li><li>Raspberry Pi 4</li><li>YOLOv5</li></ul>
+      <span class="read">Read the write-up</span>
+    </article>
+
+    <article class="proj">
+      <h3><a class="stretch" href="projects/smart-alarm-stm32.html">Smart alarm system</a></h3>
+      <p>An STM32 alarm that reads a DHT11 sensor and connects to Node-RED.</p>
+      <ul class="tags"><li>STM32</li><li>DHT11</li><li>Node-RED</li></ul>
+      <span class="read">Read the write-up</span>
+    </article>
+
+    <article class="proj">
+      <h3><a class="stretch" href="projects/carton-sorting.html">Automatic carton sorting</a></h3>
+      <p>A sorting line programmed in TIA Portal and simulated in Factory I/O.</p>
+      <ul class="tags"><li>TIA Portal</li><li>Factory I/O</li></ul>
+      <span class="read">Read the write-up</span>
+    </article>
+
+    <article class="proj">
+      <h3><a class="stretch" href="projects/pid-water-tank.html">PID control of a water tank</a></h3>
+      <p>Level control of a tank, tuned in Factory I/O and Siemens TIA Portal.</p>
+      <ul class="tags"><li>PID</li><li>Factory I/O</li><li>TIA Portal</li></ul>
+      <span class="read">Read the write-up</span>
+    </article>
+    
+    <article class="proj">
+      <h3><a class="stretch" href="projects/solar-clothesline.html">Solar-Powered Automatic Clothesline</a></h3>
+      <p>A solar-powered clothesline prototype combining a mechanical hanging structure and renewable energy.</p>
+      <ul class="tags"><li>Embedded Systems</li><li>Solar Energy</li><li>Automation</li></ul>
+      <span class="read">Read the write-up</span>
+    </article>
+
+    <article class="proj">
+      <h3><a class="stretch" href="projects/turtlebot3-ros2.html">ROS 2 TurtleBot3 simulation</a></h3>
+      <p>Python nodes that read a LiDAR and steer a simulated robot: a square path, obstacle avoidance and wall following.</p>
+      <ul class="tags"><li>ROS 2</li><li>Python</li><li>Gazebo</li><li>LiDAR</li></ul>
+      <span class="read">Read the write-up</span>
+    </article>
+  </div>
+</section>
+
+<section id="path" class="block">
+  <h2>Path</h2>
+  <div class="two">
+    <div>
+      <h3 class="col-title">Experience and research</h3>
+      <ol class="trace">
+        <li class="now">
+          <time>Feb 2026 to present</time>
+          <h4>Master's thesis project</h4>
+          <p class="where">Microelectronics and Nanotechnology Research Center, Sousse</p>
+          <p>Implemented AX.25 communication between an ADRV9361-Z7035 and a HackRF One using GNU Radio, studied GMSK and AFSK modulation, and tested the link.</p>
+        </li>
+        <li>
+          <time>Feb to May 2024</time>
+          <h4>Internship project</h4>
+          <p class="where">Slenna, Ouerdanine</p>
+          <p>Built a Raspberry Pi system that acquires and transmits data in real time to monitor machine downtime and interventions.</p>
+        </li>
+        <li>
+          <time>Aug 2023</time>
+          <h4>Industrial internship</h4>
+          <p class="where">Sartex, Ksar Hellal</p>
+          <p>Explored a textile plant and studied how its electrical cabinets and control systems work.</p>
+        </li>
+        <li>
+          <time>Jul 2022</time>
+          <h4>Introductory internship</h4>
+          <p class="where">STEG, Moknine</p>
+          <p>Joined interventions on electrical installations and watched meter commissioning and installation.</p>
+        </li>
+      </ol>
+    </div>
+
+    <div>
+      <h3 class="col-title">Education</h3>
+      <ol class="trace">
+        <li class="now">
+          <time>2025 to present</time>
+          <h4>Electrical Engineering and Automation, year 5</h4>
+          <p class="where">Polytechnic School of Sousse</p>
+        </li>
+        <li class="now">
+          <time>2024 to 2026</time>
+          <h4>Research Master's in Embedded Electronic Systems</h4>
+          <p class="where">Higher Institute of Applied Sciences and Technology of Sousse</p>
+        </li>
+        <li>
+          <time>2020 to 2024</time>
+          <h4>Bachelor's in Electronics, Electrical Engineering and Automation</h4>
+          <p class="where">Higher Institute of Applied Sciences and Technology of Sousse</p>
+        </li>
+        <li>
+          <time>2019 to 2020</time>
+          <h4>Baccalaureate, Experimental Sciences</h4>
+          <p class="where">Lycée Said Boubaker, Moknine</p>
+        </li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section id="toolbox" class="block">
+  <h2>Toolbox</h2>
+  <div class="chips">
+    <div class="ic"><h3>Embedded systems</h3><ul><li>STM32</li><li>ESP32</li><li>Raspberry Pi</li><li>VHDL</li></ul></div>
+    <div class="ic"><h3>RF and IoT</h3><ul><li>GNU Radio</li><li>MQTT</li><li>Node-RED</li><li>Firebase</li></ul></div>
+    <div class="ic"><h3>Software</h3><ul><li>Python</li><li>C</li><li>C++</li><li>MATLAB</li><li>SQL</li><li>CSS</li></ul></div>
+    <div class="ic"><h3>Industrial automation</h3><ul><li>TIA Portal</li><li>Factory I/O</li></ul></div>
+  </div>
+</section>
+
+<section id="beyond" class="block">
+  <h2>Beyond the bench</h2>
+  <div class="three">
+    <div>
+      <h3 class="col-title">Languages</h3>
+      <ul class="langs">
+        <li><span>Arabic</span><span class="bars" data-level="5" role="img" aria-label="Native">Native</span></li>
+        <li><span>French</span><span class="bars" data-level="4" role="img" aria-label="Fluent">Fluent</span></li>
+        <li><span>English</span><span class="bars" data-level="4" role="img" aria-label="Fluent">Fluent</span></li>
+        <li><span>German</span><span class="bars" data-level="2" role="img" aria-label="Conversational">Conversational</span></li>
+      </ul>
+    </div>
+    <div>
+      <h3 class="col-title">Certificates</h3>
+      <ul class="plain certs">
+        <li class="cert-li"><button class="cert" type="button" data-src="assets/certificates/matlab-onramp.jpg" data-alt="MathWorks course completion certificate for MATLAB Onramp" data-caption="MathWorks, MATLAB Onramp, September 2026"><span><strong>MathWorks</strong>MATLAB Onramp, 2026</span><span class="view">View</span></button></li>
+        <li class="cert-li"><button class="cert" type="button" data-src="assets/certificates/wireless-communications-onramp.jpg" data-alt="MathWorks course completion certificate for Wireless Communications Onramp" data-caption="MathWorks, Wireless Communications Onramp, September 2026"><span><strong>MathWorks</strong>Wireless Communications Onramp, 2026</span><span class="view">View</span></button></li>
+        <li class="cert-li"><button class="cert" type="button" data-src="assets/certificates/signal-processing-onramp.jpg" data-alt="MathWorks course completion certificate for Signal Processing Onramp" data-caption="MathWorks, Signal Processing Onramp, September 2026"><span><strong>MathWorks</strong>Signal Processing Onramp, 2026</span><span class="view">View</span></button></li>
+        <li class="cert-li"><button class="cert" type="button" data-src="assets/certificates/maseer-soft-skills.jpg" data-alt="Maseer certificate of participation in communication, emotional intelligence and negotiation training" data-caption="Maseer, communication, emotional intelligence and negotiation"><span><strong>Soft skills</strong>Communication, emotional intelligence, negotiation</span><span class="view">View</span></button></li>
+      </ul>
+    </div>
+    <div>
+      <h3 class="col-title">Engagements</h3>
+      <ul class="plain certs">
+        <li><strong>4C ISSAT Sousse</strong> Ambassador, 2024 to 2025</li>
+        <li class="cert-li"><button class="cert" type="button" data-src="assets/certificates/microsoft-club.jpg" data-alt="Microsoft ISSATSO Club certificate of participation, Basic Web Department" data-caption="Microsoft ISSATSO Club, Basic Web Department"><span><strong>Microsoft ISSATSO Club</strong>Member, 2021 to 2022</span><span class="view">View</span></button></li>
+      </ul>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer id="contact" class="contact">
+  <div>
+    <h2>Let's connect a signal to a system.</h2>
+    <p>I'm looking for a 6-month final-year internship starting February 2027 in embedded systems, RF, IoT or industrial automation.</p>
+  </div>
+  <div class="links">
+    <a class="btn solid" href="mailto:laataouions@gmail.com">laataouions@gmail.com</a>
+    <a class="btn" href="https://www.linkedin.com/in/ons-laataoui" target="_blank" rel="noopener">LinkedIn</a>
+    <p class="loc">Moknine, Monastir, Tunisia</p>
+  </div>
+</footer>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Certificate" hidden>
+  <button class="lb-close" type="button">Close</button>
+  <figure class="lb-card"><img alt=""><figcaption></figcaption></figure>
+</div>
+
+<script src="script.js"></script>
+<script src="lightbox.js"></script>
+</body>
+</html>

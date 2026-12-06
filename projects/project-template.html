@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- 1. REPLACE title + description -->
+<title>SDR-based CubeSat communication system | Ons Laataoui</title>
+<meta name="description" content="How I built and tested an AX.25 link between two software-defined radios.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../blog.css">
+</head>
+<body class="post">
+
+<!-- reading progress: a trace that fills as you scroll, with an LED at its head -->
+<div class="progress" aria-hidden="true"><span id="bar"></span></div>
+
+<header class="top">
+  <a class="logo" href="../index.html" aria-label="Ons Laataoui, home">ol</a>
+  <nav aria-label="Main">
+    <a href="../index.html#work">All projects</a>
+    <a class="pill" href="../index.html#contact">Contact</a>
+  </nav>
+</header>
+
+<main>
+  <!-- 2. HEADER: title, one-line summary, and the "datasheet" -->
+  <header class="post-head">
+    <div>
+      <p class="crumb"><a href="../index.html#work">Projects</a> / Write-up</p>
+      <h1>SDR-based CubeSat communication system</h1>
+      <p class="lead">Two radios, one protocol, and a lot of time spent staring at spectra.</p>
+      <p class="byline">By Ons Laataoui · <time datetime="2026-03-01">March 2026</time> · 8 min read</p>
+    </div>
+
+    <aside class="datasheet" aria-label="Project at a glance">
+      <p class="ds-title">At a glance</p>
+      <dl>
+        <div><dt>Status</dt><dd>In progress</dd></div>
+        <div><dt>Context</dt><dd>Master's thesis</dd></div>
+        <div><dt>Hardware</dt><dd>ADRV9361-Z7035, HackRF One</dd></div>
+        <div><dt>Software</dt><dd>GNU Radio</dd></div>
+        <div><dt>Protocol</dt><dd>AX.25</dd></div>
+        <div><dt>Modulation</dt><dd>GMSK, AFSK</dd></div>
+      </dl>
+    </aside>
+  </header>
+
+  <!-- 3. COVER MEDIA (photo of the setup, or a video) -->
+  <figure class="cover">
+    <img src="../assets/projects/cubesat-sdr/cover.jpg" alt="The test bench with both radios connected" width="1200" height="600">
+    <figcaption>The test bench: transmitter on the left, receiver on the right.</figcaption>
+  </figure>
+
+  <div class="layout">
+    <!-- 4. TABLE OF CONTENTS: styled as the pins of a chip. Keep ids in sync with the h2 below -->
+    <nav class="toc" aria-label="On this page">
+      <p>On this page</p>
+      <ul>
+        <li><a href="#goal">The goal</a></li>
+        <li><a href="#setup">The setup</a></li>
+        <li><a href="#method">How it works</a></li>
+        <li><a href="#results">Results</a></li>
+        <li><a href="#lessons">What I learned</a></li>
+      </ul>
+    </nav>
+
+    <article class="prose">
+      <h2 id="goal">The goal</h2>
+      <p>Explain the problem in two or three short paragraphs. What did you want to build, and why does it matter? Write as if you were telling a classmate who has not seen the project.</p>
+      <aside class="note">
+        <strong>In one sentence</strong>
+        Put the one-line takeaway here. People who only skim will still get it.
+      </aside>
+
+      <h2 id="setup">The setup</h2>
+      <p>List the hardware and software you used and how they connect.</p>
+
+      <!-- Image figure: numbered automatically (Fig. 1, Fig. 2...) -->
+      <figure class="fig">
+        <div class="fig-bar"><i></i><i></i><i></i><span>block-diagram.png</span></div>
+        <img src="../assets/projects/cubesat-sdr/block-diagram.png" alt="Block diagram of the transmit and receive chain" loading="lazy">
+        <figcaption>Block diagram of the transmit and receive chain.</figcaption>
+      </figure>
+
+      <h2 id="method">How it works</h2>
+      <p>Walk through the method step by step. Use short paragraphs, and show code only where it explains something.</p>
+
+      <!-- Code block -->
+      <div class="code">
+        <div class="code-bar"><i></i><i></i><i></i><span>tx_flowgraph.py</span></div>
+<pre><code># Replace with your own snippet
+samp_rate = 1_000_000
+baud_rate = 9600
+print("Modulating AX.25 frames with GMSK")</code></pre>
+      </div>
+
+      <!-- Debug story: the part readers love most -->
+      <aside class="debug">
+        <strong>The bug that cost me a day</strong>
+        Describe one thing that went wrong, how you found it, and how you fixed it.
+      </aside>
+
+      <h2 id="results">Results</h2>
+      <p>Show what you measured or built. Screenshots of spectra, photos, and a short demo video all work here.</p>
+
+      <!-- Video: YouTube embed. For a local file, use <video controls> inside .video instead -->
+      <div class="video">
+        <div class="fig-bar"><i></i><i></i><i></i><span><b class="rec"></b> rec: link test</span></div>
+        <iframe src="https://www.youtube-nocookie.com/embed/VIDEO_ID" title="Link test demo" loading="lazy" allowfullscreen></iframe>
+      </div>
+
+      <!-- Gallery: 2 or 3 images side by side -->
+      <div class="gallery">
+        <figure class="fig"><img src="../assets/projects/cubesat-sdr/shot-1.jpg" alt="Spectrum of the received signal" loading="lazy"><figcaption>Received spectrum.</figcaption></figure>
+        <figure class="fig"><img src="../assets/projects/cubesat-sdr/shot-2.jpg" alt="Decoded frames in the terminal" loading="lazy"><figcaption>Decoded frames.</figcaption></figure>
+      </div>
+
+      <h2 id="lessons">What I learned</h2>
+      <ul class="takeaways">
+        <li>First lesson, in one line.</li>
+        <li>Second lesson, in one line.</li>
+        <li>What I would do next.</li>
+      </ul>
+
+      <p class="links-out">
+        <a class="btn" href="https://github.com/USERNAME/REPO" target="_blank" rel="noopener">View the code</a>
+        <a class="btn" href="../assets/projects/cubesat-sdr/report.pdf" download>Download the report</a>
+      </p>
+    </article>
+  </div>
+
+  <!-- 5. PREVIOUS / NEXT PROJECT -->
+  <nav class="pager" aria-label="More projects">
+    <a href="sewing-fault-detection.html"><span>Previous</span>Sewing machine fault detection</a>
+    <a href="smart-alarm-stm32.html"><span>Next</span>Smart alarm system</a>
+  </nav>
+</main>
+
+<footer class="post-foot">
+  <p>Ons Laataoui · Moknine, Monastir, Tunisia · <a href="mailto:laataouions@gmail.com">laataouions@gmail.com</a></p>
+</footer>
+
+<script src="../post.js"></script>
+</body>
+</html>

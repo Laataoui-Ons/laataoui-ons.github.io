@@ -1,0 +1,22 @@
+/* Certificate list rows: each one is a button that opens the lightbox */
+.certs .cert-li{padding:0}
+.cert{all:unset;box-sizing:border-box;display:flex;width:100%;align-items:center;justify-content:space-between;gap:1rem;
+  padding:.6rem 0;cursor:zoom-in;color:var(--muted);font-size:.97rem;border-bottom:1px dashed var(--line)}
+.cert strong{display:block;color:var(--ink)}
+.cert .view{flex:none;font-family:var(--mono);font-size:.78rem;color:var(--ink);border:1.5px solid var(--ink);border-radius:99px;
+  padding:.1rem .7rem;background:var(--paper);transition:background .15s}
+.cert:hover .view,.cert:focus-visible .view{background:var(--blue)}
+.cert:focus-visible{outline:3px solid var(--blue-deep);outline-offset:3px;border-radius:6px}
+
+/* Lightbox */
+.lightbox{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:1rem;
+  background:rgba(22,35,59,.55);backdrop-filter:blur(6px)}
+.lightbox[hidden]{display:none}
+.lb-card{margin:0;max-width:min(92vw,820px);background:#fff;border:2px solid var(--ink);border-radius:16px;overflow:hidden;
+  box-shadow:10px 10px 0 var(--ink);will-change:transform}
+.lb-card img{display:block;width:100%;height:auto;max-height:72vh;object-fit:contain;background:#fff}
+.lb-card figcaption{padding:.7rem 1rem;border-top:2px solid var(--ink);background:var(--blue-soft);font-weight:600;font-size:.95rem}
+.lb-close{position:absolute;top:1rem;right:1rem;font:inherit;font-weight:600;cursor:pointer;
+  background:var(--paper);color:var(--ink);border:2px solid var(--ink);border-radius:99px;padding:.35rem 1rem}
+.lb-close:hover{background:var(--blue)}
+body.lb-open{overflow:hidden}

@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PID Control of a Water Tank | Ons Laataoui</title>
+<meta name="description" content="A simulated water tank level-control project using Siemens TIA Portal, an S7-1500 PLC and the PID_Compact technology object in Factory I/O.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../blog.css">
+</head>
+<body class="post">
+
+<div class="progress" aria-hidden="true"><span id="bar"></span></div>
+
+<header class="top">
+  <a class="logo" href="../index.html" aria-label="Ons Laataoui, home">ol</a>
+  <nav aria-label="Main">
+    <a href="../index.html#work">All projects</a>
+    <a class="pill" href="../index.html#contact">Contact</a>
+  </nav>
+</header>
+
+<main>
+  <header class="post-head">
+    <div>
+      <p class="crumb"><a href="../index.html#work">Projects</a> / Write-up</p>
+      <h1>PID control of a water tank</h1>
+      <p class="lead">A closed-loop level-control simulation combining a Siemens PLC, PID regulation and a Factory I/O tank model.</p>
+      <p class="byline">By Ons Laataoui · Project write-up · 4 min read</p>
+    </div>
+
+    <aside class="datasheet" aria-label="Project at a glance">
+      <p class="ds-title">At a glance</p>
+      <dl>
+        <div><dt>Application</dt><dd>Water-level control</dd></div>
+        <div><dt>PLC</dt><dd>Siemens S7-1500</dd></div>
+        <div><dt>Software</dt><dd>TIA Portal, Factory I/O</dd></div>
+        <div><dt>Control</dt><dd>PID_Compact</dd></div>
+        <div><dt>Actuators</dt><dd>Filling and discharge valves</dd></div>
+        <div><dt>Environment</dt><dd>Simulation</dd></div>
+      </dl>
+    </aside>
+  </header>
+
+  <figure class="cover">
+    <img src="../assets/projects/pid-water-tank/cover.jpg" alt="Water tank and valve equipment in the Factory I/O simulation" width="1200" height="600">
+    <figcaption>The simulated tank and its level-control equipment in Factory I/O.</figcaption>
+  </figure>
+
+  <div class="layout">
+    <nav class="toc" aria-label="On this page">
+      <p>On this page</p>
+      <ul>
+        <li><a href="#goal">The goal</a></li>
+        <li><a href="#setup">The setup</a></li>
+        <li><a href="#method">How it works</a></li>
+        <li><a href="#results">Simulation and monitoring</a></li>
+        <li><a href="#lessons">What I learned</a></li>
+      </ul>
+    </nav>
+
+    <article class="prose">
+      <h2 id="goal">The goal</h2>
+      <p>The aim of this project was to regulate the water level in a simulated tank using a PID controller. Rather than relying on simple on/off actions, the system uses feedback from the measured level to adjust the control output and move the process toward a desired setpoint.</p>
+      <p>The project brought together PLC programming and process simulation: the control logic was developed in Siemens TIA Portal, while Factory I/O provided a visual environment in which to observe the tank and its filling and discharge equipment.</p>
+
+      <aside class="note">
+        <strong>In one sentence</strong>
+        A Siemens S7-1500 PLC uses the PID_Compact controller to regulate a simulated tank's water level through filling and discharge control.
+      </aside>
+
+      <h2 id="setup">The setup</h2>
+      <p>The control program was developed in TIA Portal for a Siemens S7-1500 CPU 1511-1 PN. The project uses the <code>PID_Compact</code> technology object for closed-loop control. The simulated process includes a tank, a water-level measurement, and separate filling and discharge valves.</p>
+
+      <figure class="fig">
+        <div class="fig-bar"><i></i><i></i><i></i><span>plc-pid-logic.png</span></div>
+        <img src="../assets/projects/pid-water-tank/plc-pid-logic.png" alt="TIA Portal cyclic interrupt block showing PID_Compact calls and PLC tags" loading="lazy">
+        <figcaption>PID_Compact calls in the PLC program, with the water-level setpoint and measured value connected to the controller.</figcaption>
+      </figure>
+
+      <h2 id="method">How it works</h2>
+      <p>The controller receives a desired water-level setpoint and the measured tank level. It uses the difference between these values as feedback to calculate a control output. In the PLC program, the PID_Compact block is used in the cyclic-interrupt program.</p>
+      <p>The project includes control outputs associated with the filling valve and the discharge valve. This allows the simulated process to add or release water as the controller works to bring the measured level toward the target. The PID interface also exposes proportional, integral and derivative parameters for controller adjustment.</p>
+
+      <figure class="fig">
+        <div class="fig-bar"><i></i><i></i><i></i><span>pid-tuning.png</span></div>
+        <img src="../assets/projects/pid-water-tank/pid-tuning.png" alt="TIA Portal PID_Compact tuning trace showing controller output, scaled input and setpoint" loading="lazy">
+        <figcaption>PID_Compact tuning trace displaying the controller output, scaled process input and setpoint over time.</figcaption>
+      </figure>
+
+      <h2 id="results">Simulation and monitoring</h2>
+      <p>The Factory I/O scene provides a 3D view of the tank and its water level. A separate operator interface displays the level, a trend area, the setpoint and the proportional, integral and derivative parameters. Together, these views make it possible to observe the simulated process and inspect the controller response while tuning.</p>
+
+      <figure class="fig">
+        <div class="fig-bar"><i></i><i></i><i></i><span>hmi-interface.png</span></div>
+        <img src="../assets/projects/pid-water-tank/hmi-interface.png" alt="Water tank PID control interface with level display, trend chart and PID parameter fields" loading="lazy">
+        <figcaption>Operator interface for viewing the tank level, setting the target and adjusting PID parameters.</figcaption>
+      </figure>
+
+      <figure class="fig">
+        <div class="fig-bar"><i></i><i></i><i></i><span>factoryio-tank.png</span></div>
+        <img src="../assets/projects/pid-water-tank/cover.jpg" alt="3D Factory I/O view of the simulated water tank and its discharge valve" loading="lazy">
+        <figcaption>Factory I/O visualization of the tank and its process equipment.</figcaption>
+      </figure>
+
+      <h2 id="lessons">What I learned</h2>
+      <ul class="takeaways">
+        <li>Implementing closed-loop PID control using the Siemens S7-1500 PLC.</li>
+        <li>Configuring and tuning proportional, integral and derivative parameters.</li>
+        <li>Integrating TIA Portal with Factory I/O for real-time process simulation.</li>
+        <li>Monitoring process variables and controller responses through graphical interfaces and trend curves.</li>
+        <li>Understanding how feedback control can maintain a process variable around a desired setpoint.</li>
+      </ul>
+
+      <h2 id="demo">Project video</h2>
+      <p>The video below will show the project running in simulation.</p>
+        <div class="video">
+          <div class="fig-bar"><i></i><i></i><i></i><span><b class="rec"></b> project demo</span></div>
+          <iframe src="https://streamable.com/e/58cezm" title="PID water tank demo" loading="lazy" allowfullscreen></iframe>
+        </div>
+    </article>
+  </div>
+
+  <nav class="pager" aria-label="More projects">
+    <a href="carton-sorting.html"><span>Previous</span>Automatic carton sorting</a>
+    <a href="cubesat-sdr.html"><span>Next</span>SDR-based CubeSat communication system</a>
+  </nav>
+</main>
+
+<footer class="post-foot">
+  <p>Ons Laataoui · Moknine, Monastir, Tunisia · <a href="mailto:laataouions@gmail.com">laataouions@gmail.com</a></p>
+</footer>
+
+<script src="../post.js"></script>
+</body>
+</html>
