@@ -152,3 +152,83 @@ h2::after{content:"";display:block;width:4.5rem;height:.55rem;margin-top:.7rem;b
 .read{display:inline-block;margin-top:.9rem;font-weight:600;font-size:.92rem;border-bottom:2px solid var(--led)}
 .feature .read{grid-column:1/-1}
 @media (prefers-reduced-motion:reduce){.proj{transition:none}}
+
+
+/* Creative portrait beside the name */
+
+.hero-heading {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 1.5rem;
+  margin-bottom: 1.2rem;
+}
+
+.portrait {
+  flex: 0 0 155px;
+  width: 155px;
+  max-width: 155px;
+  min-width: 155px;
+  position: relative;
+  margin: 0;
+  padding: 7px;
+  background: var(--blue);
+  border: 2px solid var(--ink);
+
+  border-radius: 38% 18% 32% 14% / 25% 15% 28% 18%;
+
+  box-shadow: 5px 6px 0 var(--ink);
+  transform: rotate(-3deg);
+  isolation: isolate;
+}
+
+.portrait::before {
+  content: "";
+  position: absolute;
+  inset: -9px;
+  border: 1.5px dashed var(--blue-deep);
+  border-radius: 18% 35% 15% 38% / 16% 28% 18% 30%;
+  transform: rotate(7deg);
+  z-index: -1;
+}
+
+.portrait img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: center 30%;
+  border-radius: 35% 14% 28% 12% / 23% 12% 24% 15%;
+}
+
+.portrait figcaption {
+  font-family: var(--mono);
+  font-size: .58rem;
+  text-align: center;
+  letter-spacing: .08em;
+  padding-top: 6px;
+}
+
+.hero-heading h1 {
+  flex: 1;
+  min-width: 0;
+  font-size: clamp(2.8rem, 6vw, 5.8rem);
+  line-height: .92;
+}
+
+@media (max-width: 480px) {
+  .hero-heading {
+    gap: 1rem;
+  }
+
+  .portrait {
+    flex-basis: 115px;
+    width: 115px;
+    min-width: 115px;
+  }
+
+  .hero-heading h1 {
+    font-size: clamp(2.2rem, 8vw, 3rem);
+  }
+}
