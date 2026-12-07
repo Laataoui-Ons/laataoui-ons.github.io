@@ -1,0 +1,18 @@
+/* Home page "Site visits" section: visitor badges hanging from a rail */
+.badges{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:2.6rem;margin-top:3.2rem}
+.badges::before{content:"";position:absolute;left:0;right:0;top:-2.4rem;height:7px;border-radius:99px;background:var(--ink)}
+.badge{position:relative;background:#fff;border:2px solid var(--ink);border-radius:20px;box-shadow:8px 8px 0 var(--ink);transform-origin:50% -2.4rem;transition:transform .3s cubic-bezier(.3,1.4,.5,1)}
+.badge:nth-child(odd){transform:rotate(-1.3deg)}
+.badge:nth-child(even){transform:rotate(1.1deg)}
+.badge:hover{transform:rotate(0)}
+.badge::before{content:"";position:absolute;left:50%;top:-2.4rem;width:2.4rem;height:2.6rem;margin-left:-1.2rem;background:var(--blue);border:2px solid var(--ink);border-bottom:0;border-radius:8px 8px 0 0}
+.badge::after{content:"";position:absolute;left:50%;top:.7rem;width:3.4rem;height:.7rem;margin-left:-1.7rem;border:2px solid var(--ink);border-radius:99px;background:var(--paper);z-index:2}
+.badge img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:18px 18px 0 0;border-bottom:2px solid var(--ink)}
+.badge-body{padding:1.1rem 1.3rem 1.3rem}
+.badge-kind{font-family:var(--mono);font-size:.78rem;color:var(--muted);margin-bottom:.2rem}
+.badge h3{font-size:1.5rem;letter-spacing:-.03em;line-height:1.1;margin-bottom:.4rem}
+.badge p{color:var(--muted);font-size:.97rem}
+.badge .tags{margin-top:.9rem}
+.badge .stretch::after{content:"";position:absolute;inset:0;border-radius:inherit}
+@media (max-width:860px){.badges{grid-template-columns:1fr;gap:3.4rem}.badges::before{display:none}}
+@media (prefers-reduced-motion:reduce){.badge{transition:none}}
